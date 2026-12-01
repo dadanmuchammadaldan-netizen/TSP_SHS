@@ -35,7 +35,7 @@ class ApiAuthController extends Controller
             ], 401);
         }
 
-        $user->load('branch');
+        $user->load(['branch', 'permissions']);
         $token = $user->createToken($validated['device_name'] ?? 'flutter_app')->plainTextToken;
 
         return response()->json([
@@ -59,6 +59,7 @@ class ApiAuthController extends Controller
                         'name' => $user->branch->name,
                         'region' => $user->branch->region,
                     ] : null,
+                    'permissions' => $user->permissions->keyBy('module'),
                 ],
             ],
         ]);
@@ -117,7 +118,7 @@ class ApiAuthController extends Controller
         $actor = $request->user();
 
         if ($actor instanceof Farmer) {
-            $actor->load('branch');
+            $actor->load(['branch', 'permissions']);
             return response()->json([
                 'success' => true,
                 'message' => 'Profil petani.',
@@ -128,7 +129,7 @@ class ApiAuthController extends Controller
             ]);
         }
 
-        $actor->load('branch');
+        $actor->load(['branch', 'permissions']);
 
         return response()->json([
             'success' => true,

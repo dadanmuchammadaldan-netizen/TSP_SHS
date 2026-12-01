@@ -4,71 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin TSP — PT Sang Hyang Seri</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/icons/favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fonts/poppins/poppins.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/adminlte/css/adminlte.min.css') }}">
     <style>
-        body {
-            min-height: 100vh;
+        body.login-page {
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
             background: linear-gradient(135deg, #062750 0%, #0A3D7A 55%, #2E8B57 100%);
-            display: flex; align-items: center; justify-content: center;
-            font-family: 'Segoe UI', system-ui, sans-serif;
         }
-        .login-card {
-            width: 100%; max-width: 440px;
-            background: #fff;
-            border-radius: 18px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-            overflow: hidden;
-        }
-        .login-header {
-            background: linear-gradient(90deg, #0A3D7A 0%, #2E8B57 100%);
-            color: #fff;
-            padding: 1.75rem 2rem;
-        }
+        .card-shs-login { border-top: 4px solid #F59E0B; border-radius: 10px; overflow: hidden; }
     </style>
 </head>
-<body class="p-3">
-<div class="login-card">
-    <div class="login-header">
-        <div class="small text-warning fw-semibold">PT SANG HYANG SERI (PERSERO)</div>
-        <h4 class="fw-bold mb-1">Portal Admin TSP</h4>
-        <div class="small opacity-75">Trusted Supply Partner • Autentikasi via Akun HCM</div>
-    </div>
-    <div class="p-4">
-        @if($errors->any())
-            <div class="alert alert-danger small">
-                {{ $errors->first() }}
-            </div>
-        @endif
+<body class="hold-transition login-page">
+<div class="login-box">
+    <div class="card card-outline card-shs-login shadow-lg">
+        <div class="card-header text-center" style="background: linear-gradient(90deg, #0A3D7A 0%, #2E8B57 100%); color:#fff;">
+            <img src="{{ asset('images/icons/icon-192x192.png') }}" alt="Logo TSP PT SHS" class="img-circle elevation-2 mb-2" style="width:64px; height:64px; background:#fff; padding:4px;">
+            <div class="small text-warning font-weight-bold">PT SANG HYANG SERI (PERSERO)</div>
+            <h4 class="font-weight-bold mb-0">Portal Admin TSP</h4>
+        </div>
+        <div class="card-body">
+            <p class="login-box-msg small text-muted">Masuk menggunakan akun pegawai HCM (<em>read-only</em>)</p>
 
-        <form action="{{ route('login.submit') }}" method="POST">
-            @csrf
-            <div class="mb-3">
-                <label class="form-label fw-semibold small">Username atau Email HCM</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-person"></i></span>
-                    <input type="text" name="login" value="{{ old('login') }}" class="form-control" placeholder="contoh: budi.santoso" required autofocus>
+            @if($errors->any())
+                <div class="alert alert-danger small py-2">
+                    {{ $errors->first() }}
                 </div>
-            </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold small">Password</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            @endif
+
+            <form action="{{ route('login.submit') }}" method="POST">
+                @csrf
+                <div class="input-group mb-3">
+                    <input type="text" name="login" value="{{ old('login') }}" class="form-control" placeholder="Username atau Email HCM" required autofocus>
+                    <div class="input-group-append">
+                        <div class="input-group-text"><span class="fas fa-user"></span></div>
+                    </div>
                 </div>
-            </div>
-            <div class="form-check mb-4">
-                <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                <label class="form-check-label small text-muted" for="remember">Ingat sesi saya</label>
-            </div>
-            <button type="submit" class="btn w-100 py-2 fw-semibold text-white" style="background-color:#0A3D7A;">
-                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal TSP
-            </button>
-        </form>
-        <div class="text-center mt-3 small text-muted">
-            Koneksi akun pegawai membaca DB <code>hcm</code> secara <em>read-only</em>.
+                <div class="input-group mb-3">
+                    <input type="password" name="password" class="form-control" placeholder="Password" required>
+                    <div class="input-group-append">
+                        <div class="input-group-text"><span class="fas fa-lock"></span></div>
+                    </div>
+                </div>
+                <div class="row align-items-center">
+                    <div class="col-7">
+                        <div class="icheck-primary">
+                            <input type="checkbox" name="remember" id="remember">
+                            <label for="remember" class="small font-weight-normal">Ingat saya</label>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <button type="submit" class="btn btn-block text-white font-weight-bold" style="background-color:#0A3D7A;">
+                            Masuk
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('vendor/adminlte/js/adminlte.min.js') }}"></script>
 </body>
 </html>

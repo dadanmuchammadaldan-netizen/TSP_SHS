@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Branch\Branch;
 use App\Models\Farmer\Farmer;
 use App\Models\User\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,25 @@ class FarmerController extends Controller
         $categories = Farmer::CATEGORIES;
 
         return view('farmer.index', compact('farmers', 'branches', 'categories', 'actor', 'branchFilter'));
+    }
+
+    public function showJson(Request $request, Farmer $farmer): JsonResponse
+    {
+        $this->authorizeBranchScope($request->user(), $farmer);
+
+        return response()->json([
+            'id' => $farmer->id,
+            'farmer_code' => $farmer->farmer_code,
+            'branch_id' => $farmer->branch_id,
+            'full_name' => $farmer->full_name,
+            'nik' => $farmer->nik,
+            'npwp' => $farmer->npwp,
+            'phone_wa' => $farmer->phone_wa,
+            'total_land_area_ha' => $farmer->total_land_area_ha,
+            'supplier_category' => $farmer->supplier_category,
+            'status' => $farmer->status,
+            'address' => $farmer->address,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

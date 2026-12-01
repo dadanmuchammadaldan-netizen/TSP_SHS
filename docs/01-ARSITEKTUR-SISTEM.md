@@ -75,14 +75,15 @@ sequenceDiagram
     end
 ```
 
-### Cara Kerja Role Mapping Pegawai `hcm` → `tsp`
-Di `hcm.users`, kolom `role` hanya berisi nilai umum (`user`, `admin`, `superadmin`, `superuser`). Untuk kebutuhan proses bisnis TSP, pembagian peran dikelola di tabel `users` pada DB `tsp`:
-1. **Superadmin TSP** membuka menu **Mapping Role Pegawai (HCM)** di Web Admin Panel.
-2. Web Admin menampilkan daftar pegawai aktif dari `hcm.users` (beserta `npp` dan `unit` dari `hcm.personal_data` / `hcm.cv_positions`).
-3. Superadmin memilih pegawai, lalu menetapkan:
-   - **`role_tsp`**: `superadmin`, `admin_cabang`, `kepala_cabang`, `staff_cabang`, `no`, `scm`, `dirkom`, `cash_committee`, `qc`, atau `keuangan`.
-   - **`branch_id`**: Cabang tempat pegawai bertugas (wajib untuk role tingkat cabang; opsional/`NULL` untuk role Kantor Pusat).
-4. Ketika pegawai tersebut login, sistem otomatis membaca `role_tsp` dan `branch_id` dari DB `tsp`.
+### Cara Kerja Role Mapping & Hak Akses (`hcm` → `tsp`)
+Di `hcm.users`, kolom `role` hanya berisi nilai umum (`user`, `admin`, `superadmin`, `superuser`). Untuk keamanan dan fleksibilitas proses bisnis TSP:
+1. **Whitelist Login Internal (Keamanan):** Tidak semua pegawai di DB `hcm` otomatis boleh masuk ke aplikasi TSP. Hanya pegawai yang **sudah didaftarkan/di-mapping di `tsp.users`** dengan `is_active = true` yang diizinkan login. Jika belum didaftarkan oleh Superadmin, login akan ditolak.
+2. **Pengikatan Akun (`user_id` / `hcm_user_id`):** Hak akses dan cabang **diikat pada `users.id` (`hcm_user_id`)** — bukan pada NIK/NPP karena tidak semua akun di HCM memiliki NPP terisi.
+3. **Langkah Konfigurasi oleh Superadmin:**
+   - Buka menu **Mapping Role HCM** (`/users`), cari pegawai dari daftar `hcm.users` (via Select2), lalu tetapkan **`role_tsp`** dan **`branch_id`**.
+   - Sistem otomatis mengisi template hak akses default sesuai role di tabel `user_permissions`.
+   - Superadmin dapat klik ikon kunci (**Atur Hak Akses**) pada tiap pegawai untuk mencentang/melepas izin spesifik per modul (`view`, `create`, `update`, `delete`, `approve`).
+4. **Penegakan Otomatis:** Menu sidebar, tombol aksi, route Web (`tsp.perm`), serta respons API `/api/tsp_v1/auth/login-internal` dan `/me` otomatis mengikuti matriks `user_permissions` milik pegawai tersebut.
 
 ---
 

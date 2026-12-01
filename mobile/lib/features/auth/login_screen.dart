@@ -93,28 +93,47 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      'PT Sang Hyang Seri (Persero)',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Program TSP',
-                      style: TextStyle(
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
                         color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                        padding: const EdgeInsets.all(6),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 48,
+                          height: 48,
+                        ),
                       ),
                     ),
-                    Text(
-                      'Trusted Supply Partner',
-                      style: TextStyle(
-                        color: Color(0xFFFDE68A),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PT Sang Hyang Seri (Persero)',
+                            style: TextStyle(color: Colors.white70, fontSize: 12),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Program TSP',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'Trusted Supply Partner',
+                            style: TextStyle(
+                              color: Color(0xFFFDE68A),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

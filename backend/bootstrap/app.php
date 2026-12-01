@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'tsp.role' => \App\Http\Middleware\CheckTspRole::class,
+            'tsp.perm' => \App\Http\Middleware\CheckTspPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

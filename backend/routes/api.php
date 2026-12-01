@@ -8,6 +8,7 @@ use App\Http\Controllers\Delivery\DeliveryApiController;
 use App\Http\Controllers\DpRequest\DpRequestApiController;
 use App\Http\Controllers\Farmer\FarmerApiController;
 use App\Http\Controllers\Monitoring\MonitoringApiController;
+use App\Http\Controllers\Notification\NotificationApiController;
 use App\Http\Controllers\QcInspection\QcInspectionApiController;
 use App\Http\Controllers\Settlement\SettlementApiController;
 use Illuminate\Support\Facades\Route;
@@ -51,4 +52,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/settlements', [SettlementApiController::class, 'index']);
     Route::post('/settlements', [SettlementApiController::class, 'store']);
     Route::post('/settlements/{settlement}/action', [SettlementApiController::class, 'action']);
+
+    Route::get('/notifications', [NotificationApiController::class, 'index']);
 });

@@ -14,14 +14,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class TspApplication extends Model
 {
     public const STAGES = [
-        'cabang_review' => '2. Verifikasi Awal Cabang',
-        'no_review' => '3. Verifikasi & Usulan Divisi NO',
-        'scm_review' => '4. Verifikasi SCM & Memo Dirkom',
-        'dirkom_disposition' => '5. Disposisi Direksi (Dirkom)',
-        'scm_decree' => '6. Surat Penetapan SCM',
-        'no_branch_decree' => '7. Penetapan ke Cabang (NO)',
-        'approved' => '8. Siap Tanda Tangan Kontrak',
-        'contracted' => '8. Kontrak TSP Aktif',
+        'cabang_review' => 'Verifikasi Awal Cabang',
+        'no_review' => 'Verifikasi & Usulan Divisi NO',
+        'scm_review' => 'Verifikasi SCM & Memo Dirkom',
+        'dirkom_disposition' => 'Disposisi Direksi (Dirkom)',
+        'scm_decree' => 'Surat Penetapan SCM',
+        'no_branch_decree' => 'Penetapan ke Cabang (NO)',
+        'approved' => 'Siap Tanda Tangan Kontrak',
+        'contracted' => 'Kontrak TSP Aktif',
         'revision' => 'Dikembalikan untuk Perbaikan',
         'rejected' => 'Ditolak',
     ];

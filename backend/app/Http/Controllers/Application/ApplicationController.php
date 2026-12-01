@@ -7,26 +7,43 @@ use App\Models\Application\TspApplication;
 use App\Models\Branch\Branch;
 use App\Models\Farmer\Farmer;
 use App\Services\Application\TspWorkflowService;
+use App\Services\Notification\ApprovalNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
-    public function __construct(private readonly TspWorkflowService $workflow)
-    {
+    public function __construct(
+        private readonly TspWorkflowService $workflow,
+        private readonly ApprovalNotificationService $notifService
+    ) {
     }
 
     public function index(Request $request): View
     {
         $actor = $request->user();
         $stageFilter = $request->query('stage');
+        $pendingOnly = $request->boolean('pending');
 
         $applications = TspApplication::with(['branch', 'farmer'])
             ->when(! $actor->isCentralRole() && $actor->branch_id, fn ($q) => $q->where('branch_id', $actor->branch_id))
-            ->when($stageFilter, fn ($q) => $q->where('stage_status', $stageFilter))
+            ->when($pendingOnly, function ($q) use ($actor) {
+                $stages = $this->notifService->pendingApplicationStages($actor->role_tsp);
+                $q->whereIn('stage_status', $stages ?: ['__none__']);
+            })
+            ->when(! $pendingOnly && $stageFilter, fn ($q) => $q->where('stage_status', $stageFilter))
             ->latest()
             ->get();
+
+        $stages = TspApplication::STAGES;
+
+        return view('application.index', compact('applications', 'stages', 'actor', 'stageFilter', 'pendingOnly'));
+    }
+
+    public function create(Request $request): View
+    {
+        $actor = $request->user();
 
         $branches = Branch::where('is_active', true)
             ->when(! $actor->isCentralRole() && $actor->branch_id, fn ($q) => $q->where('id', $actor->branch_id))
@@ -38,9 +55,7 @@ class ApplicationController extends Controller
             ->orderBy('full_name')
             ->get();
 
-        $stages = TspApplication::STAGES;
-
-        return view('application.index', compact('applications', 'branches', 'farmers', 'stages', 'actor', 'stageFilter'));
+        return view('application.create', compact('branches', 'farmers', 'actor'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -76,6 +91,18 @@ class ApplicationController extends Controller
         $canAct = $this->workflow->canActorAct($actor, $application);
 
         return view('application.show', compact('application', 'actor', 'canAct'));
+    }
+
+    public function print(Request $request, TspApplication $application): View
+    {
+        $actor = $request->user();
+        if (! $actor->isCentralRole() && $actor->branch_id !== $application->branch_id) {
+            abort(403, 'Anda tidak berwenang mencetak pengajuan cabang lain.');
+        }
+
+        $application->load(['branch', 'farmer', 'submitter', 'logs.actor', 'contract']);
+
+        return view('application.print', compact('application', 'actor'));
     }
 
     public function action(Request $request, TspApplication $application): RedirectResponse

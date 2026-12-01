@@ -6,22 +6,30 @@ use App\Http\Controllers\Controller;
 use App\Models\Contract\TspContract;
 use App\Models\DpRequest\DpRequest;
 use App\Services\DpRequest\DpWorkflowService;
+use App\Services\Notification\ApprovalNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DpRequestController extends Controller
 {
-    public function __construct(private readonly DpWorkflowService $dpService)
-    {
+    public function __construct(
+        private readonly DpWorkflowService $dpService,
+        private readonly ApprovalNotificationService $notifService
+    ) {
     }
 
     public function index(Request $request): View
     {
         $actor = $request->user();
+        $pendingOnly = $request->boolean('pending');
 
         $dpRequests = DpRequest::with(['contract', 'branch', 'farmer'])
             ->when(! $actor->isCentralRole() && $actor->branch_id, fn ($q) => $q->where('branch_id', $actor->branch_id))
+            ->when($pendingOnly, function ($q) use ($actor) {
+                $stages = $this->notifService->pendingDpStages($actor->role_tsp);
+                $q->whereIn('approval_status', $stages ?: ['__none__']);
+            })
             ->latest()
             ->get();
 
@@ -31,7 +39,7 @@ class DpRequestController extends Controller
             ->latest()
             ->get();
 
-        return view('dp_request.index', compact('dpRequests', 'contracts', 'actor'));
+        return view('dp_request.index', compact('dpRequests', 'contracts', 'actor', 'pendingOnly'));
     }
 
     public function store(Request $request): RedirectResponse

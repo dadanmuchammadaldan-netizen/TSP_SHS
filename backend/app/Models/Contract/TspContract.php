@@ -4,10 +4,13 @@ namespace App\Models\Contract;
 
 use App\Models\Application\TspApplication;
 use App\Models\Branch\Branch;
+use App\Models\Delivery\HarvestDelivery;
+use App\Models\DpRequest\DpRequest;
 use App\Models\Farmer\Farmer;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TspContract extends Model
 {
@@ -55,5 +58,15 @@ class TspContract extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(HarvestDelivery::class, 'contract_id');
+    }
+
+    public function dpRequests(): HasMany
+    {
+        return $this->hasMany(DpRequest::class, 'contract_id');
     }
 }

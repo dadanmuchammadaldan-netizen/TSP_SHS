@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'hcm' => [
+        'photo_base_url' => env('HCM_PHOTO_BASE_URL', ''),
+    ],
+
 ];

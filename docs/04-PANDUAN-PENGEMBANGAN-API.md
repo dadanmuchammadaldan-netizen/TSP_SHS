@@ -134,6 +134,9 @@ Semua endpoint API mengembalikan format JSON standar:
 - `GET /api/tsp_v1/settlements` & `POST /api/tsp_v1/settlements` *(Hitung otomatis & ajukan pelunasan: `(CBKS Diterima × Harga Rafaksi) - Benih Sumber - DP`)*
 - `POST /api/tsp_v1/settlements/{id}/action` *(Persetujuan pelunasan berjenjang & input `performance_rating` 1–5 saat pembayaran selesai)*
 
+### I. Notifikasi Persetujuan
+- `GET /api/tsp_v1/notifications` *(Ringkasan jumlah antrean persetujuan `applications`, `dp_requests`, `settlements`, dan `total` sesuai peran & cabang user)*
+
 ---
 
 ## 4. Panduan Menjalankan Flutter (`mobile/`)

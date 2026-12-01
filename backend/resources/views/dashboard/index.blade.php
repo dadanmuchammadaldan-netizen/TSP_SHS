@@ -4,54 +4,72 @@
 @section('page_title', 'Dashboard Program TSP')
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="shs-card p-3">
-            <div class="text-muted small">Cabang Aktif</div>
-            <div class="fs-3 fw-bold text-primary">{{ $stats['total_branches'] }}</div>
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <div class="small-box" style="background-color:#0A3D7A; color:#fff;">
+            <div class="inner">
+                <h3>{{ $stats['total_branches'] }}</h3>
+                <p>Cabang Aktif</p>
+            </div>
+            <div class="icon"><i class="fas fa-building"></i></div>
+            <a href="{{ route('branches.index') }}" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i></a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="shs-card p-3">
-            <div class="text-muted small">Pegawai Ter-mapping</div>
-            <div class="fs-3 fw-bold text-dark">{{ $stats['total_mapped_users'] }}</div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>{{ $stats['total_mapped_users'] }}</h3>
+                <p>Pegawai Ter-mapping</p>
+            </div>
+            <div class="icon"><i class="fas fa-user-shield"></i></div>
+            <a href="{{ route('users.index') }}" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i></a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="shs-card p-3">
-            <div class="text-muted small">Total Petani TSP</div>
-            <div class="fs-3 fw-bold text-success">{{ $stats['total_farmers'] }}</div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box" style="background-color:#2E8B57; color:#fff;">
+            <div class="inner">
+                <h3>{{ $stats['total_farmers'] }}</h3>
+                <p>Total Petani TSP</p>
+            </div>
+            <div class="icon"><i class="fas fa-users"></i></div>
+            <a href="{{ route('farmers.index') }}" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i></a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="shs-card p-3">
-            <div class="text-muted small">Petani Status Aktif</div>
-            <div class="fs-3 fw-bold text-warning">{{ $stats['active_farmers'] }}</div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>{{ $stats['active_farmers'] }}</h3>
+                <p>Petani Status Aktif</p>
+            </div>
+            <div class="icon"><i class="fas fa-seedling"></i></div>
+            <a href="{{ route('farmers.index') }}" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i></a>
         </div>
     </div>
 </div>
 
-<div class="row g-4">
+<div class="row">
     <div class="col-lg-6">
-        <div class="shs-card p-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-building text-primary me-1"></i> Sebaran Petani per Cabang</h6>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
+        <div class="card card-outline card-shs">
+            <div class="card-header">
+                <h3 class="card-title font-weight-bold"><i class="fas fa-building text-primary mr-1"></i> Sebaran Petani per Cabang</h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
                     <tr>
                         <th>Kode</th>
                         <th>Nama Cabang</th>
                         <th>Wilayah</th>
-                        <th class="text-end">Jumlah Petani</th>
+                        <th class="text-right">Jumlah Petani</th>
                     </tr>
                     </thead>
                     <tbody>
                     @foreach($branches as $branch)
                         <tr>
-                            <td><span class="badge badge-shs">{{ $branch->code }}</span></td>
-                            <td class="fw-semibold">{{ $branch->name }}</td>
-                            <td class="text-muted small">{{ $branch->region ?? '-' }}</td>
-                            <td class="text-end fw-bold">{{ $branch->farmers_count }}</td>
+                            <td><span class="badge badge-primary">{{ $branch->code }}</span></td>
+                            <td class="font-weight-bold">{{ $branch->name }}</td>
+                            <td class="small text-muted">{{ $branch->region ?? '-' }}</td>
+                            <td class="text-right font-weight-bold">{{ $branch->farmers_count }}</td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -61,14 +79,16 @@
     </div>
 
     <div class="col-lg-6">
-        <div class="shs-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-people text-success me-1"></i> Petani Terbaru Terdaftar</h6>
-                <a href="{{ route('farmers.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+        <div class="card card-outline card-shs-green">
+            <div class="card-header">
+                <h3 class="card-title font-weight-bold"><i class="fas fa-users text-success mr-1"></i> Petani Terbaru Terdaftar</h3>
+                <div class="card-tools">
+                    <a href="{{ route('farmers.index') }}" class="btn btn-tool btn-sm"><i class="fas fa-list"></i> Semua</a>
+                </div>
             </div>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
                     <tr>
                         <th>Kode</th>
                         <th>Nama Petani</th>
@@ -79,10 +99,10 @@
                     <tbody>
                     @forelse($recentFarmers as $farmer)
                         <tr>
-                            <td class="small fw-semibold">{{ $farmer->farmer_code }}</td>
+                            <td class="small font-weight-bold">{{ $farmer->farmer_code }}</td>
                             <td>{{ $farmer->full_name }}</td>
                             <td class="small text-muted">{{ $farmer->branch?->name }}</td>
-                            <td><span class="badge bg-success-subtle text-success text-uppercase">{{ $farmer->supplier_category }}</span></td>
+                            <td><span class="badge badge-success text-uppercase">{{ $farmer->supplier_category }}</span></td>
                         </tr>
                     @empty
                         <tr>

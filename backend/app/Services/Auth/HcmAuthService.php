@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Hash;
 class HcmAuthService
 {
     /**
-     * Verifikasi login pegawai internal PT SHS ke DB hcm (STRICT READ-ONLY)
-     * lalu sinkronkan ke shadow user di DB tsp.
+     * Verifikasi login pegawai internal PT SHS ke DB hcm (STRICT READ-ONLY).
+     * KEAMANAN: Hanya pegawai yang SUDAH didaftarkan & aktif di tabel tsp.users yang boleh masuk.
      */
     public function attemptInternalLogin(string $login, string $password): ?User
     {
@@ -29,6 +29,15 @@ class HcmAuthService
             return null;
         }
 
+        // Tolak login jika pegawai HCM belum didaftarkan di sistem TSP
+        $tspUser = User::where('hcm_user_id', $hcmUser->id)
+            ->where('is_active', true)
+            ->first();
+
+        if (! $tspUser) {
+            return null;
+        }
+
         return $this->syncShadowUser($hcmUser);
     }
 
@@ -39,6 +48,7 @@ class HcmAuthService
     {
         $latestPosition = $hcmUser->positions()->latest('id')->first();
         $npp = $hcmUser->personalData?->npp;
+        $photo = $hcmUser->personalData?->photo ?: $hcmUser->photo;
         $unit = $latestPosition?->unit;
         $jabatan = $latestPosition?->nama_jabatan;
 
@@ -64,6 +74,7 @@ class HcmAuthService
                 'username' => $hcmUser->username,
                 'email' => $hcmUser->email,
                 'npp' => $npp,
+                'photo' => $photo,
                 'hcm_unit' => $unit,
                 'hcm_jabatan' => $jabatan,
                 'branch_id' => $matchedBranchId,

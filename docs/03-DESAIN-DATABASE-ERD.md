@@ -14,6 +14,19 @@ erDiagram
     branches ||--o{ users : "menugaskan pegawai"
     branches ||--o{ farmers : "memiliki mitra"
     users ||--o{ farmers : "mendaftarkan (created_by)"
+    users ||--o{ user_permissions : "memiliki hak akses"
+
+    user_permissions {
+        bigint id PK
+        bigint user_id FK
+        varchar module "dashboard, farmers, applications, contracts, monitorings, dp_requests, deliveries, qc_inspections, settlements, branches, users"
+        boolean can_view
+        boolean can_create
+        boolean can_update
+        boolean can_delete
+        boolean can_approve
+        timestamps created_at_updated_at
+    }
 
     branches {
         bigint id PK
