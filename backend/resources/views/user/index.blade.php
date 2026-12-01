@@ -68,6 +68,7 @@
                         <th>Role TSP</th>
                         <th>Cabang TSP</th>
                         <th>Status</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -85,10 +86,69 @@
                                     {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#editUser{{ $u->id }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                @if($u->id !== auth()->id())
+                                    <form action="{{ route('users.destroy', $u) }}" method="POST" class="d-inline"
+                                          onsubmit="return confirm('Hapus mapping TSP untuk {{ $u->name }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
                         </tr>
+
+                        <div class="modal fade" id="editUser{{ $u->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <form action="{{ route('users.update', $u) }}" method="POST" class="modal-content">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="modal-header">
+                                        <h6 class="modal-title fw-bold">Edit Role TSP — {{ $u->name }}</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold">Role TSP</label>
+                                            <select name="role_tsp" class="form-select form-select-sm" required>
+                                                @foreach($roles as $key => $label)
+                                                    <option value="{{ $key }}" {{ $u->role_tsp === $key ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold">Cabang TSP</label>
+                                            <select name="branch_id" class="form-select form-select-sm">
+                                                <option value="">-- Kantor Pusat / Lintas Cabang --</option>
+                                                @foreach($branches as $branch)
+                                                    <option value="{{ $branch->id }}" {{ $u->branch_id === $branch->id ? 'selected' : '' }}>
+                                                        {{ $branch->name }} ({{ $branch->code }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_active" value="1"
+                                                   id="userActive{{ $u->id }}" {{ $u->is_active ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="userActive{{ $u->id }}">Aktif di Aplikasi TSP</label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                        <button type="submit" class="btn btn-sm btn-shs-primary">Simpan Perubahan</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-3">Belum ada pegawai yang di-mapping.</td>
+                            <td colspan="6" class="text-center text-muted py-3">Belum ada pegawai yang di-mapping.</td>
                         </tr>
                     @endforelse
                     </tbody>

@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import '../../core/config/api_config.dart';
 import '../../core/services/api_client.dart';
 import '../../core/theme/shs_theme.dart';
+import '../application/applications_screen.dart';
 import '../auth/login_screen.dart';
+import '../contract/contracts_screen.dart';
+import '../delivery/deliveries_screen.dart';
+import '../dp_request/dp_requests_screen.dart';
+import '../monitoring/monitorings_screen.dart';
+import '../settlement/settlements_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic>? initialProfile;
@@ -110,7 +116,145 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const ApplicationsScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.assignment_outlined, color: ShsTheme.navyPrimary, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Pengajuan TSP', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const ContractsScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.description_outlined, color: ShsTheme.greenPrimary, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Kontrak Aktif', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const MonitoringsScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.location_on_outlined, color: ShsTheme.greenPrimary, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Monitoring', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const DpRequestsScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.payments_outlined, color: ShsTheme.goldAccent, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Uang Muka (DP)', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const DeliveriesScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.local_shipping_outlined, color: ShsTheme.navyPrimary, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Penerimaan & QC', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const SettlementsScreen()),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.receipt_long_outlined, color: ShsTheme.greenPrimary, size: 30),
+                                  SizedBox(height: 8),
+                                  Text('Pelunasan', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
                   const Text(
                     'Daftar Cabang Aktif PT SHS',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),

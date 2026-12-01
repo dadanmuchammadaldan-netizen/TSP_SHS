@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Farmer;
 use App\Http\Controllers\Controller;
 use App\Models\Branch\Branch;
 use App\Models\Farmer\Farmer;
+use App\Models\User\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,13 @@ use Illuminate\View\View;
 
 class FarmerController extends Controller
 {
+    private function authorizeBranchScope(User $actor, Farmer $farmer): void
+    {
+        if (! $actor->isCentralRole() && $actor->branch_id !== $farmer->branch_id) {
+            abort(403, 'Anda tidak berwenang mengakses data petani cabang lain.');
+        }
+    }
+
     public function index(Request $request): View
     {
         $actor = $request->user();
@@ -81,5 +89,59 @@ class FarmerController extends Controller
         ]);
 
         return redirect()->route('farmers.index')->with('success', "Akun petani {$validated['full_name']} ({$farmerCode}) berhasil didaftarkan.");
+    }
+
+    public function update(Request $request, Farmer $farmer): RedirectResponse
+    {
+        $actor = $request->user();
+        $this->authorizeBranchScope($actor, $farmer);
+
+        $validated = $request->validate([
+            'branch_id' => ['required', 'exists:branches,id'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'nik' => ['nullable', 'string', 'max:20'],
+            'npwp' => ['nullable', 'string', 'max:30'],
+            'phone_wa' => ['required', 'string', 'max:25', Rule::unique('farmers', 'phone_wa')->ignore($farmer->id)],
+            'password' => ['nullable', 'string', 'min:6'],
+            'address' => ['nullable', 'string'],
+            'total_land_area_ha' => ['required', 'numeric', 'min:0'],
+            'supplier_category' => ['required', Rule::in(array_keys(Farmer::CATEGORIES))],
+            'status' => ['required', Rule::in(['active', 'inactive', 'blacklisted'])],
+        ]);
+
+        $branchId = (! $actor->isCentralRole() && $actor->branch_id)
+            ? $actor->branch_id
+            : (int) $validated['branch_id'];
+
+        $payload = [
+            'branch_id' => $branchId,
+            'full_name' => $validated['full_name'],
+            'nik' => $validated['nik'] ?? null,
+            'npwp' => $validated['npwp'] ?? null,
+            'phone_wa' => $validated['phone_wa'],
+            'address' => $validated['address'] ?? null,
+            'total_land_area_ha' => $validated['total_land_area_ha'],
+            'supplier_category' => $validated['supplier_category'],
+            'status' => $validated['status'],
+        ];
+
+        if (! empty($validated['password'])) {
+            $payload['password'] = Hash::make($validated['password']);
+        }
+
+        $farmer->update($payload);
+
+        return redirect()->route('farmers.index')->with('success', "Data petani {$farmer->full_name} berhasil diperbarui.");
+    }
+
+    public function destroy(Request $request, Farmer $farmer): RedirectResponse
+    {
+        $this->authorizeBranchScope($request->user(), $farmer);
+
+        $name = $farmer->full_name;
+        $farmer->tokens()->delete();
+        $farmer->delete();
+
+        return redirect()->route('farmers.index')->with('success', "Akun petani {$name} berhasil dihapus.");
     }
 }

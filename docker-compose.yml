@@ -8,6 +8,7 @@ services:
     working_dir: /var/www/html
     volumes:
       - ./backend:/var/www/html
+      - tsp_vendor:/var/www/html/vendor
     depends_on:
       tsp_mysql:
         condition: service_healthy
@@ -23,6 +24,7 @@ services:
       - "8089:80"
     volumes:
       - ./backend:/var/www/html
+      - tsp_vendor:/var/www/html/vendor
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - tsp_app
@@ -54,6 +56,7 @@ services:
 volumes:
   tsp_mysql_data:
   tsp_mysql_db:
+  tsp_vendor:
 
 networks:
   tsp_network:

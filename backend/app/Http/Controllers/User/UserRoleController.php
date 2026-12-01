@@ -68,4 +68,38 @@ class UserRoleController extends Controller
 
         return redirect()->route('users.index')->with('success', "Role TSP untuk {$user->name} berhasil disimpan.");
     }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'role_tsp' => ['required', Rule::in(array_keys(User::ROLES))],
+            'branch_id' => ['nullable', 'exists:branches,id'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        if ($user->id === $request->user()->id && ! $request->boolean('is_active')) {
+            return back()->withErrors(['user' => 'Tidak dapat menonaktifkan akun Anda sendiri yang sedang login.']);
+        }
+
+        $user->update([
+            'role_tsp' => $validated['role_tsp'],
+            'branch_id' => $validated['branch_id'] ?: null,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return redirect()->route('users.index')->with('success', "Mapping role {$user->name} berhasil diperbarui.");
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['user' => 'Tidak dapat menghapus mapping akun Anda sendiri yang sedang login.']);
+        }
+
+        $name = $user->name;
+        $user->tokens()->delete();
+        $user->delete();
+
+        return redirect()->route('users.index')->with('success', "Mapping TSP untuk {$name} berhasil dihapus (data di HCM tetap aman).");
+    }
 }

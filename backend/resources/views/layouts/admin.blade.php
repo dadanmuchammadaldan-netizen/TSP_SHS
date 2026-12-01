@@ -93,6 +93,27 @@
         <a href="{{ route('farmers.index') }}" class="nav-link {{ request()->routeIs('farmers.*') ? 'active' : '' }}">
             <i class="bi bi-people"></i> Petani Mitra TSP
         </a>
+        <a href="{{ route('applications.index') }}" class="nav-link {{ request()->routeIs('applications.*') ? 'active' : '' }}">
+            <i class="bi bi-file-earmark-check"></i> Pengajuan TSP
+        </a>
+        <a href="{{ route('contracts.index') }}" class="nav-link {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
+            <i class="bi bi-file-earmark-text"></i> Kontrak TSP
+        </a>
+        <a href="{{ route('monitorings.index') }}" class="nav-link {{ request()->routeIs('monitorings.*') ? 'active' : '' }}">
+            <i class="bi bi-geo-alt"></i> Monitoring Tanam
+        </a>
+        <a href="{{ route('dp-requests.index') }}" class="nav-link {{ request()->routeIs('dp-requests.*') ? 'active' : '' }}">
+            <i class="bi bi-cash-coin"></i> Uang Muka (DP)
+        </a>
+        <a href="{{ route('deliveries.index') }}" class="nav-link {{ request()->routeIs('deliveries.*') ? 'active' : '' }}">
+            <i class="bi bi-truck"></i> Penerimaan CBKS
+        </a>
+        <a href="{{ route('qc-inspections.index') }}" class="nav-link {{ request()->routeIs('qc-inspections.*') ? 'active' : '' }}">
+            <i class="bi bi-clipboard2-check"></i> Uji QC & Rafaksi
+        </a>
+        <a href="{{ route('settlements.index') }}" class="nav-link {{ request()->routeIs('settlements.*') ? 'active' : '' }}">
+            <i class="bi bi-receipt-cutoff"></i> Pelunasan
+        </a>
         @if(in_array(auth()->user()->role_tsp, ['superadmin', 'no', 'scm', 'dirkom']))
             <a href="{{ route('branches.index') }}" class="nav-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
                 <i class="bi bi-building"></i> Master Cabang

@@ -48,6 +48,7 @@
                         <th class="text-center">Pegawai</th>
                         <th class="text-center">Petani</th>
                         <th>Status</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -66,7 +67,65 @@
                                     {{ $branch->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#editBranch{{ $branch->id }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form action="{{ route('branches.destroy', $branch) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Hapus cabang {{ $branch->name }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
+
+                        <div class="modal fade" id="editBranch{{ $branch->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <form action="{{ route('branches.update', $branch) }}" method="POST" class="modal-content">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="modal-header">
+                                        <h6 class="modal-title fw-bold">Edit Cabang — {{ $branch->name }}</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold">Kode Cabang</label>
+                                            <input type="text" name="code" value="{{ $branch->code }}" class="form-control form-control-sm" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold">Nama Cabang</label>
+                                            <input type="text" name="name" value="{{ $branch->name }}" class="form-control form-control-sm" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold">Wilayah</label>
+                                            <input type="text" name="region" value="{{ $branch->region }}" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold">Kata Kunci Unit HCM</label>
+                                            <input type="text" name="hcm_unit_keyword" value="{{ $branch->hcm_unit_keyword }}" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold">Alamat</label>
+                                            <textarea name="address" rows="2" class="form-control form-control-sm">{{ $branch->address }}</textarea>
+                                        </div>
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" name="is_active" value="1"
+                                                   id="branchActive{{ $branch->id }}" {{ $branch->is_active ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="branchActive{{ $branch->id }}">Cabang Aktif</label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                        <button type="submit" class="btn btn-sm btn-shs-primary">Simpan Perubahan</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     @endforeach
                     </tbody>
                 </table>

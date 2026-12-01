@@ -114,6 +114,26 @@ Semua endpoint API mengembalikan format JSON standar:
 - `GET /api/tsp_v1/farmers` *(Daftar petani; otomatis terfilter `branch_id` untuk user cabang)*
 - `POST /api/tsp_v1/farmers` *(Admin Cabang mendaftarkan akun petani baru)*
 
+### F. Pengajuan, Verifikasi Berjenjang & Kontrak TSP (Tahap 2A)
+- `GET /api/tsp_v1/applications` *(Daftar pengajuan TSP; mendukung filter `?stage_status=...`)*
+- `POST /api/tsp_v1/applications` *(Buat pengajuan calon mitra TSP baru)*
+- `GET /api/tsp_v1/applications/{id}` *(Detail pengajuan, riwayat tahapan, & flag `can_act`)*
+- `POST /api/tsp_v1/applications/{id}/action` *(Verifikasi berjenjang: `action` = `approve` | `revision` | `reject`, `notes`)*
+- `GET /api/tsp_v1/contracts` *(Daftar kontrak TSP aktif)*
+
+### G. Monitoring Tanam & Uang Muka / DP (Tahap 2B)
+- `GET /api/tsp_v1/monitorings` *(Daftar catatan pengawalan lapangan)*
+- `POST /api/tsp_v1/monitorings` *(Simpan catatan pengawalan lapangan format Agrofarm)*
+- `GET /api/tsp_v1/dp-requests` *(Daftar pengajuan Uang Muka / DP)*
+- `POST /api/tsp_v1/dp-requests` *(Cabang mengajukan DP sesuai kontrak)*
+- `POST /api/tsp_v1/dp-requests/{id}/action` *(Persetujuan/transfer DP berjenjang: `action` = `approve` | `reject`)*
+
+### H. Penerimaan CBKS, Uji QC & Pelunasan (Tahap 3)
+- `GET /api/tsp_v1/deliveries` & `POST /api/tsp_v1/deliveries` *(Catat penerimaan CBKS, berat bruto/tara/bersih, & terbitkan BASTB)*
+- `GET /api/tsp_v1/qc-inspections` & `POST /api/tsp_v1/qc-inspections` *(Input hasil uji QC: kadar air, kemurnian, daya tumbuh, berat diterima, & harga rafaksi)*
+- `GET /api/tsp_v1/settlements` & `POST /api/tsp_v1/settlements` *(Hitung otomatis & ajukan pelunasan: `(CBKS Diterima × Harga Rafaksi) - Benih Sumber - DP`)*
+- `POST /api/tsp_v1/settlements/{id}/action` *(Persetujuan pelunasan berjenjang & input `performance_rating` 1–5 saat pembayaran selesai)*
+
 ---
 
 ## 4. Panduan Menjalankan Flutter (`mobile/`)

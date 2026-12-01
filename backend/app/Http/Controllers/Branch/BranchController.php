@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Branch\Branch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BranchController extends Controller
@@ -41,6 +42,7 @@ class BranchController extends Controller
     public function update(Request $request, Branch $branch): RedirectResponse
     {
         $validated = $request->validate([
+            'code' => ['required', 'string', 'max:20', Rule::unique('branches', 'code')->ignore($branch->id)],
             'name' => ['required', 'string', 'max:255'],
             'region' => ['nullable', 'string', 'max:255'],
             'hcm_unit_keyword' => ['nullable', 'string', 'max:255'],
@@ -50,14 +52,29 @@ class BranchController extends Controller
         ]);
 
         $branch->update([
+            'code' => strtoupper(trim($validated['code'])),
             'name' => $validated['name'],
             'region' => $validated['region'] ?? null,
             'hcm_unit_keyword' => $validated['hcm_unit_keyword'] ?? null,
             'address' => $validated['address'] ?? null,
             'phone' => $validated['phone'] ?? null,
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect()->route('branches.index')->with('success', 'Data cabang berhasil diperbarui.');
+        return redirect()->route('branches.index')->with('success', "Cabang {$branch->name} berhasil diperbarui.");
+    }
+
+    public function destroy(Branch $branch): RedirectResponse
+    {
+        if ($branch->users()->exists() || $branch->farmers()->exists()) {
+            return back()->withErrors([
+                'branch' => "Cabang {$branch->name} masih memiliki pegawai atau petani terdaftar. Silakan nonaktifkan saja daripada menghapus.",
+            ]);
+        }
+
+        $name = $branch->name;
+        $branch->delete();
+
+        return redirect()->route('branches.index')->with('success', "Cabang {$name} berhasil dihapus.");
     }
 }
