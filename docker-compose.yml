@@ -1,0 +1,62 @@
+services:
+  tsp_app:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: tsp_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      tsp_mysql:
+        condition: service_healthy
+    networks:
+      - tsp_network
+      - sipadi_sipadi_network
+
+  tsp_nginx:
+    image: nginx:1.27-alpine
+    container_name: tsp_nginx
+    restart: unless-stopped
+    ports:
+      - "8089:80"
+    volumes:
+      - ./backend:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - tsp_app
+    networks:
+      - tsp_network
+
+  tsp_mysql:
+    image: mysql:8.0
+    container_name: tsp_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: tsp
+      MYSQL_USER: tsp_user
+      MYSQL_PASSWORD: tsp_secret
+      MYSQL_ROOT_PASSWORD: tsp_root_secret
+    ports:
+      - "3308:3306"
+    volumes:
+      - tsp_mysql_data:/var/www/mysql
+      - tsp_mysql_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ptsp_root_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - tsp_network
+
+volumes:
+  tsp_mysql_data:
+  tsp_mysql_db:
+
+networks:
+  tsp_network:
+    driver: bridge
+  sipadi_sipadi_network:
+    external: true
